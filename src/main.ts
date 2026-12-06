@@ -5,6 +5,8 @@ import type { GameContext } from './core/GameMode';
 import { Input } from './core/Input';
 import { TalmaGlacier } from './environments/talma/TalmaGlacier';
 import { SkiingMode } from './modes/skiing/SkiingMode';
+import { ParkourMode } from './modes/parkour/ParkourMode';
+import { RooftopMap } from './environments/rooftops/RooftopMap';
 import { AudioManager } from './shared/audio/AudioManager';
 import { Hud } from './shared/ui/Hud';
 
@@ -36,8 +38,9 @@ modes.register({
 modes.register({
   id: 'parkour',
   title: 'Parkour',
-  subtitle: 'Coming later · rooftops, wall runs, freerunning',
-  available: false,
+  subtitle: 'Old Town Rooftops · vaults, wall runs, ledge grabs',
+  available: true,
+  create: () => new ParkourMode(() => new RooftopMap()),
 });
 
 let menuTerrain: TalmaGlacier | null = null;
@@ -51,7 +54,7 @@ function showMenu(): void {
   input.setBindings({ start: ['Enter', 'Space'] });
   hud.showMenu(
     'Freestyle',
-    'Drop in at Talma Glacier. Build speed, hit the kickers, grind the rails and stomp your landings.',
+    'Two disciplines, one game. Drop in at Talma Glacier, or take the rooftops of the old town.',
     modes.list().map((m) => ({
       title: m.title,
       subtitle: m.subtitle,

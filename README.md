@@ -30,7 +30,29 @@ npm run build    # production build into dist/
 Land with your skis pointing forward or backward (switch) and level. Tricks chained
 within ~1.5 s of landing build a combo multiplier. Crashing or bailing a rail loses the combo.
 
-## The course
+## Parkour mode: Old Town Rooftops
+
+A small rooftop route at sunset. Every edge is open, so a missed jump or a careless step means
+slipping off the roof (you respawn at the last checkpoint).
+
+| Key | Action |
+| --- | --- |
+| W A S D | Run (relative to the camera) |
+| Mouse / arrow keys | Look (click the game to lock the mouse) |
+| Shift | Sprint |
+| Space | Jump, wall jump, climb up from a ledge |
+| C | Slide; hold when landing from high up to roll; drop from a ledge |
+| F | Flip (in the air, right after takeoff) |
+| Q | Back to last checkpoint |
+| R | Restart run |
+
+Moves: speed/kong vaults (run at low obstacles), slides, wall runs (jump alongside a wall),
+wall climbs (jump into a wall), ledge grabs and climb-ups, wall jumps, rolls, flips, gap jumps and
+precision landings. Chaining moves without stopping builds a flow multiplier. Tokens are hidden along the route.
+
+Map layout is data in `src/environments/rooftops/RooftopMap.ts` (every solid is a box).
+
+## The ski course
 
 Start gate → rail garden (flat box, flat rail, wide box, long rail, angled box) →
 kicker line (small and medium) → step-down → lower rails (down rail, rainbow box, side rail) →
@@ -54,6 +76,10 @@ src/
     render/             Atmosphere (sky, sun, shadows, fog, environment light)
     world/              Environment interface, noise helpers
   environments/talma/   Talma Glacier terrain, park features and decorations
+  environments/rooftops/ Old Town Rooftops map (box solids, facades, skyline)
+  modes/parkour/        ParkourMode, ParkourController (box-collision freerunning),
+                        RunnerModel (procedural run cycle), ParkourWorld contract
+  shared/animation/     Springs and two-bone IK shared by both characters
   modes/skiing/         SkiingMode, SkiingController (physics), SkiTrickSystem
                         (trick names and points), SkierModel, SkiTerrain contract
 ```
