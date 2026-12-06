@@ -1,0 +1,105 @@
+:root {
+  --ink: #0b1a33;
+  --accent: #ff4d1a;
+  --ice: #8fd3ff;
+  --glass: rgba(10, 22, 44, 0.55);
+  font-family: 'Segoe UI', system-ui, -apple-system, Helvetica, Arial, sans-serif;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; overflow: hidden; background: #cfe0f2; }
+#app canvas { display: block; }
+#ui { position: fixed; inset: 0; pointer-events: none; color: #fff; }
+.hidden { display: none !important; }
+
+kbd {
+  display: inline-block; min-width: 1.6em; padding: 0.1em 0.45em; margin: 0 0.1em;
+  border-radius: 5px; background: rgba(255,255,255,0.14); border: 1px solid rgba(255,255,255,0.35);
+  font: 600 0.8em/1.4 ui-monospace, SFMono-Regular, Menlo, monospace; text-align: center;
+}
+
+.hud { position: absolute; inset: 0; text-shadow: 0 2px 8px rgba(0,0,0,0.35); }
+.hud-top { position: absolute; top: 18px; left: 24px; right: 24px; display: flex; justify-content: space-between; align-items: flex-start; }
+.hud-score { font: 800 44px/1 'Segoe UI', system-ui, sans-serif; letter-spacing: -1px; font-variant-numeric: tabular-nums; }
+.hud-score::after { content: 'PTS'; font-size: 14px; letter-spacing: 2px; margin-left: 8px; opacity: 0.8; vertical-align: top; }
+.hud-stats { text-align: right; font-size: 18px; font-variant-numeric: tabular-nums; line-height: 1.35; }
+.hud-stats b { font-size: 30px; }
+.hud-stats i { color: var(--ice); font-style: normal; text-transform: uppercase; letter-spacing: 2px; font-size: 13px; }
+.hud-progress { position: absolute; top: 76px; left: 24px; width: 220px; height: 5px; border-radius: 3px; background: rgba(255,255,255,0.25); overflow: hidden; }
+.hud-progress-fill { height: 100%; width: 0; background: linear-gradient(90deg, var(--ice), #fff); }
+
+.hud-live {
+  position: absolute; top: 22%; left: 50%; transform: translateX(-50%) scale(0.9);
+  font: 800 34px/1.1 'Segoe UI', system-ui, sans-serif; text-transform: uppercase; letter-spacing: 1px;
+  opacity: 0; transition: opacity 0.12s, transform 0.12s; white-space: nowrap;
+}
+.hud-live.visible { opacity: 1; transform: translateX(-50%) scale(1); }
+
+.hud-flash {
+  position: absolute; top: 32%; left: 50%; transform: translate(-50%, 8px);
+  padding: 10px 22px; border-radius: 999px; background: var(--glass); backdrop-filter: blur(6px);
+  font-weight: 700; font-size: 20px; opacity: 0; transition: opacity 0.2s, transform 0.2s; white-space: nowrap;
+}
+.hud-flash.visible { opacity: 1; transform: translate(-50%, 0); }
+.hud-flash.great { background: linear-gradient(90deg, #ff4d1a, #ff9a1a); }
+.hud-flash.good { background: rgba(26, 123, 255, 0.85); }
+.hud-flash.bad { background: rgba(200, 20, 40, 0.85); }
+
+.hud-combo {
+  position: absolute; bottom: 48px; left: 50%; transform: translateX(-50%);
+  max-width: 70vw; text-align: center; opacity: 0; transition: opacity 0.2s;
+}
+.hud-combo.visible { opacity: 1; }
+.hud-combo-text { font-size: 17px; line-height: 1.4; }
+.hud-combo-text b { font-size: 28px; color: #ffd36b; }
+.hud-combo-bar { margin: 6px auto 0; width: 220px; height: 4px; border-radius: 2px; background: rgba(255,255,255,0.25); overflow: hidden; }
+.hud-combo-bar-fill { height: 100%; background: #ffd36b; }
+
+.hud-meter { position: absolute; top: 62%; left: 50%; transform: translateX(-50%); width: 240px; height: 10px; border-radius: 5px;
+  background: linear-gradient(90deg, #e33 0%, #fc3 25%, #3c6 45%, #3c6 55%, #fc3 75%, #e33 100%); opacity: 0.9; }
+.hud-meter-needle { position: absolute; top: -5px; width: 4px; height: 20px; margin-left: -2px; background: #fff; border-radius: 2px; box-shadow: 0 0 6px #000; }
+
+.hud-hint { position: absolute; bottom: 14px; right: 20px; font-size: 13px; opacity: 0.7; }
+.hud-help {
+  position: absolute; top: 110px; left: 24px; width: 360px; padding: 16px 20px; border-radius: 14px;
+  background: var(--glass); backdrop-filter: blur(8px); font-size: 14px; text-shadow: none;
+}
+.hud-help h3 { margin: 0 0 10px; font-size: 15px; letter-spacing: 2px; text-transform: uppercase; }
+.hud-help .keys { display: grid; grid-template-columns: auto 1fr; gap: 6px 14px; align-items: center; }
+.hud-help p { margin: 12px 0 0; opacity: 0.85; line-height: 1.4; }
+
+.overlay {
+  position: absolute; inset: 0; display: grid; place-items: center; pointer-events: auto;
+  background: radial-gradient(ellipse at center, rgba(8,20,45,0.25), rgba(8,20,45,0.65));
+}
+.panel {
+  width: min(520px, 90vw); padding: 34px 38px; border-radius: 22px;
+  background: rgba(10, 22, 44, 0.72); backdrop-filter: blur(14px);
+  border: 1px solid rgba(255,255,255,0.12); box-shadow: 0 30px 80px rgba(0,0,0,0.35);
+}
+.menu-kicker { letter-spacing: 4px; text-transform: uppercase; font-size: 12px; color: var(--ice); }
+.panel h1 { margin: 6px 0 4px; font: 900 64px/1 'Segoe UI', system-ui, sans-serif; letter-spacing: -2px; font-style: italic; }
+.menu-tagline { margin: 0 0 24px; opacity: 0.8; line-height: 1.45; }
+.menu-items { display: grid; gap: 10px; }
+.menu-item {
+  all: unset; cursor: pointer; display: grid; gap: 3px; padding: 14px 18px; border-radius: 14px;
+  background: linear-gradient(90deg, var(--accent), #ff8a1a); transition: transform 0.12s, filter 0.12s;
+}
+.menu-item:hover { transform: translateY(-2px); filter: brightness(1.08); }
+.menu-item.locked { cursor: default; background: rgba(255,255,255,0.08); opacity: 0.6; }
+.menu-item.locked:hover { transform: none; }
+.mi-title { font-weight: 800; font-size: 20px; }
+.mi-sub { font-size: 13px; opacity: 0.85; }
+.menu-footer { margin-top: 20px; font-size: 13px; opacity: 0.7; }
+
+.results h2 { margin: 0 0 18px; font-size: 30px; font-style: italic; letter-spacing: -0.5px; }
+.result-rows { display: grid; gap: 8px; }
+.result-row { display: flex; justify-content: space-between; gap: 20px; padding-bottom: 8px; border-bottom: 1px solid rgba(255,255,255,0.08); }
+.result-row:first-child strong { font-size: 28px; color: #ffd36b; }
+.result-row span { opacity: 0.75; }
+.buttons { display: flex; gap: 10px; margin-top: 22px; }
+.btn {
+  all: unset; cursor: pointer; padding: 10px 18px; border-radius: 12px; font-weight: 700;
+  background: rgba(255,255,255,0.12);
+}
+.btn:first-child { background: linear-gradient(90deg, var(--accent), #ff8a1a); }
+.btn:hover { filter: brightness(1.1); }
