@@ -12,10 +12,17 @@ export const SKI_BINDINGS: Bindings = {
   flipFront: ['ArrowUp'],
   flipBack: ['ArrowDown'],
   boost: ['ShiftLeft', 'ShiftRight'],
-  grabMute: ['KeyJ'],
+  // Grab keys form a 3x3 block: top row grabs the front of the skis,
+  // middle row the middle, bottom row the tails.
+  grabJapan: ['KeyU'],
+  grabNose: ['KeyI'],
+  grabMute: ['KeyO'],
+  grabIndy: ['KeyJ'],
   grabSafety: ['KeyK'],
-  grabJapan: ['KeyL'],
-  grabTail: ['KeyI'],
+  grabTruckdriver: ['KeyL'],
+  grabCritical: ['KeyM'],
+  grabTail: ['Comma'],
+  grabBlunt: ['Period'],
   restart: ['KeyR'],
   help: ['KeyH'],
   menu: ['Escape'],
@@ -32,7 +39,8 @@ export const SKI_HELP_HTML = `
   <span><kbd>Space</kbd></span><span>Jump / pop (time it at the lip), hop off rails</span>
   <span><kbd>←</kbd><kbd>→</kbd></span><span>Spin in the air · balance on rails</span>
   <span><kbd>↓</kbd><kbd>↑</kbd></span><span>Backflip / frontflip</span>
-  <span><kbd>J</kbd><kbd>K</kbd><kbd>L</kbd><kbd>I</kbd></span><span>Mute / Safety / Japan / Tail grab</span>
+  <span class="grabgrid"><kbd>U</kbd><kbd>I</kbd><kbd>O</kbd><kbd>J</kbd><kbd>K</kbd><kbd>L</kbd><kbd>M</kbd><kbd>,</kbd><kbd>.</kbd></span>
+  <span>Grabs: Japan · Nose · Mute<br>Indy · Safety · Truckdriver<br>Critical · Tail · Blunt</span>
   <span><kbd>R</kbd></span><span>Restart run</span>
   <span><kbd>H</kbd></span><span>Toggle this panel</span>
 </div>

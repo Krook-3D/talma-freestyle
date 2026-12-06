@@ -23,6 +23,7 @@ export class ChaseCamera {
   private shake = 0;
   private tmp = new THREE.Vector3();
   private initialized = false;
+  private air = 0;
   groundHeight: (x: number, z: number) => number = () => -Infinity;
   frozen = false;
 
@@ -47,11 +48,13 @@ export class ChaseCamera {
       const k = 1 - Math.exp(-(target.grounded ? 4 : 1.6) * dt);
       this.dir.lerp(target.travelDirection, this.initialized ? k : 1).setY(0).normalize();
     }
-    const dist = o.distance + Math.min(speed, 30) * 0.05;
+    // Pull back and up while airborne so the landing stays in view.
+    this.air = target.grounded ? Math.max(0, this.air - dt * 2) : Math.min(1.5, this.air + dt);
+    const dist = o.distance + Math.min(speed, 30) * 0.05 + this.air * 1.4;
     const desired = this.tmp
       .copy(target.position)
       .addScaledVector(this.dir, -dist)
-      .add(new THREE.Vector3(0, o.height, 0));
+      .add(new THREE.Vector3(0, o.height + this.air * 1.1, 0));
     const floor = this.groundHeight(desired.x, desired.z) + 1.2;
     if (desired.y < floor) desired.y = floor;
 
@@ -64,14 +67,14 @@ export class ChaseCamera {
     }
     const lookTarget = new THREE.Vector3()
       .copy(target.position)
-      .addScaledVector(this.dir, o.lookAhead)
-      .add(new THREE.Vector3(0, 1.0, 0));
+      .addScaledVector(this.dir, o.lookAhead + Math.min(speed, 25) * 0.12)
+      .add(new THREE.Vector3(0, 1.0 - this.air * 0.5, 0));
     this.look.lerp(lookTarget, this.initialized ? 1 - Math.exp(-10 * dt) : 1);
     this.initialized = true;
 
     this.camera.position.copy(this.pos);
     if (this.shake > 0) {
-      const s = this.shake * 0.25;
+      const s = this.shake * 0.12;
       this.camera.position.x += (Math.random() - 0.5) * s;
       this.camera.position.y += (Math.random() - 0.5) * s;
       this.shake = Math.max(0, this.shake - dt * 2.5);

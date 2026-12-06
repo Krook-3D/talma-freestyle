@@ -5,7 +5,7 @@ import { ParticleBurst } from '../../shared/effects/ParticleBurst';
 import { SnowFall } from '../../shared/effects/SnowFall';
 import { ComboScorer, type ComboResult } from '../../shared/scoring/ComboScorer';
 import { SKI_BINDINGS, SKI_HELP_HTML } from './skiControls';
-import { SkiingController, type GrabType, type SkiEvents } from './SkiingController';
+import { GRAB_TYPES, SkiingController, type GrabType, type SkiEvents } from './SkiingController';
 import { SkierModel } from './SkierModel';
 import type { SkiTerrain } from './SkiTerrain';
 import { SkiTrickSystem, liveAirLabel, liveGrindLabel } from './SkiTrickSystem';
@@ -70,6 +70,7 @@ export class SkiingMode implements GameMode {
     this.countdown = 2.2;
     this.ctx.hud.hideOverlay();
     this.camera.snap(this.controller);
+    this.model.snap();
     this.syncModel(0);
     this.ctx.hud.flash('Ready', 'info', 0.8);
   }
@@ -80,7 +81,8 @@ export class SkiingMode implements GameMode {
       land: (r) => {
         const { trick, quality } = this.tricks.onLanding(r);
         this.ctx.audio.thump(Math.min(1, r.impact / 12));
-        this.camera.addShake(Math.min(0.6, r.impact / 25));
+        this.model.absorb(r.impact);
+        this.camera.addShake(Math.min(0.25, r.impact / 50));
         this.puff(r.impact);
         if (trick) {
           const label = quality === 'perfect' ? 'Perfect landing!' : quality === 'sketchy' ? 'Sketchy...' : 'Clean';
@@ -95,11 +97,12 @@ export class SkiingMode implements GameMode {
         this.ctx.hud.flash(`CRASH · ${reason}  -${CRASH_PENALTY}`, 'bad', 1.8);
         this.ctx.audio.thump(1);
         this.ctx.audio.chime(false);
-        this.camera.addShake(1);
+        this.camera.addShake(0.5);
         this.camera.frozen = true;
         this.puff(14);
       },
       respawn: () => {
+        this.model.snap();
         this.camera.frozen = false;
         this.camera.snap(this.controller);
       },
@@ -127,10 +130,12 @@ export class SkiingMode implements GameMode {
     const it = this.controller.intent;
     const frozen = !this.started || this.finished;
     let grab: GrabType | null = null;
-    if (input.isDown('grabMute')) grab = 'Mute';
-    else if (input.isDown('grabSafety')) grab = 'Safety';
-    else if (input.isDown('grabJapan')) grab = 'Japan';
-    else if (input.isDown('grabTail')) grab = 'Tail';
+    for (const g of GRAB_TYPES) {
+      if (input.isDown(`grab${g}`)) {
+        grab = g;
+        break;
+      }
+    }
     const air = this.controller.state === 'air';
     it.steer = frozen ? 0 : input.axis('left', 'right');
     it.tuck = input.isDown('tuck');
@@ -207,15 +212,22 @@ export class SkiingMode implements GameMode {
     if (c.state === 'ground' || c.state === 'grind') up.applyQuaternion(c.orientation);
     if (c.state === 'crashed') up.set(0, 0.35, 0);
     this.model.rig.position.copy(c.position).add(up);
+    const air = c.state === 'air';
     this.model.update(dt, {
-      crouch: c.intent.tuck ? 0.85 : c.intent.brake ? 0.45 : 0.25 + Math.abs(c.lean) * 0.2,
+      crouch: c.intent.tuck ? 0.85 : c.intent.brake ? 0.5 : 0.28 + Math.abs(c.lean) * 0.25,
       lean: c.lean,
-      grab: c.state === 'air' ? c.currentGrab : null,
-      airborne: c.state === 'air',
+      steer: c.intent.steer,
+      grab: air ? c.currentGrab : null,
+      airborne: air,
       grinding: c.state === 'grind',
-      balance: c.balance,
       crashed: c.state === 'crashed',
+      balance: c.balance,
       speed: c.speed,
+      spinVel: air ? c.spinVel : 0,
+      flipVel: air ? c.flipVel : 0,
+      spinIntent: c.state === 'ground' ? c.intent.spin : 0,
+      switchRiding: c.isSwitch,
+      brake: c.intent.brake,
     });
   }
 
@@ -299,6 +311,7 @@ export class SkiingMode implements GameMode {
     this.controller.position.set(x, this.terrain.heightAt(x, z), z);
     this.controller.velocity.set(0, 0, speed);
     this.camera.snap(this.controller);
+    this.model.snap();
   }
 
   /** Dev helper: advance the simulation without rendering. */

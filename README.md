@@ -1,6 +1,6 @@
 # Talma Freestyle
 
-A 3D freestyle skiing game for desktop browsers, built with Three.js, TypeScript and Vite.
+A 3D newschool freeskiing game for desktop browsers, built with Three.js, TypeScript and Vite.
 The first map is **Talma Glacier**: a glacier valley with a full slopestyle line.
 
 ## Play
@@ -22,7 +22,7 @@ npm run build    # production build into dist/
 | Space | Jump / pop (time it at the lip), hop off rails |
 | ← / → | Spin in the air, balance on rails |
 | ↓ / ↑ | Backflip / frontflip |
-| J / K / L / I | Mute / Safety / Japan / Tail grab |
+| U I O / J K L / M , . | Grabs: Japan, Nose, Mute / Indy, Safety, Truckdriver / Critical, Tail, Blunt (top row = front of skis, bottom row = tails) |
 | R | Restart run |
 | H | Show / hide controls |
 | Esc | Main menu |

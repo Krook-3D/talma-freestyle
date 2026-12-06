@@ -103,3 +103,5 @@ kbd {
 }
 .btn:first-child { background: linear-gradient(90deg, var(--accent), #ff8a1a); }
 .btn:hover { filter: brightness(1.1); }
+
+.hud-help .grabgrid { display: grid; grid-template-columns: repeat(3, auto); gap: 3px; }

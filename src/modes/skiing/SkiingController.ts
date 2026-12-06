@@ -3,7 +3,8 @@ import type { MovementController } from '../../shared/movement/MovementControlle
 import type { GrindFeature, SkiTerrain } from './SkiTerrain';
 
 export type SkiState = 'ground' | 'air' | 'grind' | 'crashed';
-export type GrabType = 'Mute' | 'Safety' | 'Japan' | 'Tail';
+export const GRAB_TYPES = ['Japan', 'Nose', 'Mute', 'Indy', 'Safety', 'Truckdriver', 'Critical', 'Tail', 'Blunt'] as const;
+export type GrabType = (typeof GRAB_TYPES)[number];
 export type GrindStyle = '50-50' | 'Switch 50-50' | 'Slide';
 export type LandingQuality = 'perfect' | 'clean' | 'sketchy';
 
@@ -114,8 +115,9 @@ export class SkiingController implements MovementController {
   // Air state
   spin = 0;
   flip = 0;
-  private spinVel = 0;
-  private flipVel = 0;
+  /** Current rotation rates (rad/s), used by the animation layer. */
+  spinVel = 0;
+  flipVel = 0;
   private takeoffYaw = 0;
   private yawOffset = 0;
   airtime = 0;
